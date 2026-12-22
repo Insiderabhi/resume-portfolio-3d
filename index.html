@@ -71,7 +71,7 @@
       height: 100%;
       z-index: 0;
       pointer-events: none;
-      opacity: 0.9;
+      opacity: 1;
     }
 
     .app-layer {
@@ -87,13 +87,13 @@
 
     .card-3d {
       position: relative;
-      background: linear-gradient(155deg, rgba(30, 34, 42, 0.90) 0%, rgba(19, 22, 27, 0.92) 100%);
-      border: 1px solid var(--border-subtle);
+      background: linear-gradient(155deg, rgba(22, 26, 33, 0.54) 0%, rgba(14, 16, 21, 0.62) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow:
         0 20px 45px -18px rgba(0, 0, 0, 0.72),
-        0 1px 0 rgba(255, 255, 255, 0.07) inset;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+        0 1px 0 rgba(255, 255, 255, 0.09) inset;
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
       transform-style: preserve-3d;
       transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
       transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 260ms ease;
@@ -261,8 +261,10 @@
       overflow-y: auto;
       backface-visibility: hidden;
       transition: opacity 420ms ease, border-color 300ms ease, box-shadow 420ms ease, transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
-      background: linear-gradient(155deg, rgba(29, 33, 41, 0.96) 0%, rgba(16, 18, 23, 0.97) 100%);
-      border: 1px solid var(--border-subtle);
+      background: linear-gradient(155deg, rgba(22, 26, 33, 0.68) 0%, rgba(14, 16, 21, 0.74) 100%);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.85);
     }
 
@@ -848,13 +850,40 @@
       }
     }
 
+    // Secondary octahedron geometry for balanced depth on left side
+    const octVerts = [
+      { x: 1, y: 0, z: 0 }, { x: -1, y: 0, z: 0 },
+      { x: 0, y: 1, z: 0 }, { x: 0, y: -1, z: 0 },
+      { x: 0, y: 0, z: 1 }, { x: 0, y: 0, z: -1 }
+    ];
+    const octEdges = [
+      [0,2],[0,3],[0,4],[0,5],
+      [1,2],[1,3],[1,4],[1,5],
+      [2,4],[2,5],[3,4],[3,5]
+    ];
+
+    // Precompute 3D orbital ring points
+    function buildRing(radius, tiltX, tiltZ, segments = 72) {
+      const pts = [];
+      for (let i = 0; i < segments; i++) {
+        const a = (i / segments) * Math.PI * 2;
+        const p = { x: Math.cos(a) * radius, y: Math.sin(a) * radius, z: 0 };
+        const p1 = rotate3D(p, tiltX, 0);
+        const cz = Math.cos(tiltZ), sz = Math.sin(tiltZ);
+        pts.push({ x: p1.x * cz - p1.y * sz, y: p1.x * sz + p1.y * cz, z: p1.z });
+      }
+      return pts;
+    }
+    const ringOuter = buildRing(1.38, 1.15, 0.35, 80);
+    const ringInner = buildRing(1.18, -0.95, 0.72, 64);
+
     // Floating 3D depth particles
-    const nodes = Array.from({ length: 48 }, () => ({
-      x: (Math.random() - 0.5) * 4.2,
-      y: (Math.random() - 0.5) * 3.0,
-      z: (Math.random() - 0.5) * 3.2,
-      s: Math.random() * 1.6 + 0.7,
-      accent: Math.random() > 0.72
+    const nodes = Array.from({ length: 76 }, () => ({
+      x: (Math.random() - 0.5) * 4.4,
+      y: (Math.random() - 0.5) * 3.1,
+      z: (Math.random() - 0.5) * 3.4,
+      s: Math.random() * 2.1 + 0.9,
+      accent: Math.random() > 0.6
     }));
 
     function getAccentRGB() {
@@ -876,6 +905,22 @@
       return { x: ox + p.x * scale * k, y: oy + p.y * scale * k, k, z: p.z };
     }
 
+    function drawRing(pts, scale, fov, ox, oy, ax, ay, strokeStyle, lineWidth, dashed) {
+      ctx.save();
+      if (dashed) ctx.setLineDash([6, 8]);
+      ctx.beginPath();
+      pts.forEach((pt, idx) => {
+        const p = project(rotate3D(pt, ax, ay), scale, fov, ox, oy);
+        if (idx === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      });
+      ctx.closePath();
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = lineWidth;
+      ctx.stroke();
+      ctx.restore();
+    }
+
     window.addEventListener('pointermove', e => {
       pointerX = (e.clientX / Math.max(W, 1) - 0.5) * 2;
       pointerY = (e.clientY / Math.max(H, 1) - 0.5) * 2;
@@ -888,60 +933,130 @@
 
     let t = 0;
     function render3D() {
-      t += 0.0028;
-      targetRotY = t + pointerX * 0.45 + scrollFactor * 1.4;
-      targetRotX = 0.22 + Math.sin(t * 0.7) * 0.12 + pointerY * 0.28 + scrollFactor * 0.5;
-      rotX += (targetRotX - rotX) * 0.045;
-      rotY += (targetRotY - rotY) * 0.045;
+      t += 0.0036;
+      targetRotY = t + pointerX * 0.5 + scrollFactor * 1.6;
+      targetRotX = 0.24 + Math.sin(t * 0.7) * 0.14 + pointerY * 0.3 + scrollFactor * 0.55;
+      rotX += (targetRotX - rotX) * 0.05;
+      rotY += (targetRotY - rotY) * 0.05;
 
       ctx.clearRect(0, 0, W, H);
       const accentRGB = getAccentRGB();
-      const baseScale = Math.min(W, H) * 0.62;
-      const centerX = W * 0.74;
-      const centerY = H * 0.42;
+      const baseScale = Math.min(W, H) * 0.80;
+      const centerX = W * 0.62;
+      const centerY = H * 0.45;
 
-      // Ambient rotating icosahedron wireframe
+      // Ambient subtle radial glow behind main 3D structure
+      const glow = ctx.createRadialGradient(centerX, centerY, 10, centerX, centerY, baseScale * 0.65);
+      glow.addColorStop(0, `rgba(${accentRGB}, 0.13)`);
+      glow.addColorStop(0.55, `rgba(${accentRGB}, 0.03)`);
+      glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, baseScale * 0.65, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tilted 3D orbital rings around main polyhedron
+      drawRing(ringOuter, baseScale, 2.8, centerX, centerY, rotX * 0.55, rotY * 0.65, `rgba(255, 255, 255, 0.22)`, 1.1, true);
+      drawRing(ringInner, baseScale, 2.8, centerX, centerY, -rotX * 0.7, rotY * 0.85, `rgba(${accentRGB}, 0.34)`, 1.25, false);
+
+      // Primary rotating icosahedron wireframe (clearly visible crisp white lines)
       const pVerts = rawVerts.map(v => project(rotate3D(v, rotX, rotY), baseScale, 2.8, centerX, centerY));
 
       edges.forEach(([a, b]) => {
         const va = pVerts[a], vb = pVerts[b];
-        const depthAlpha = Math.max(0.03, Math.min(0.24, (va.k + vb.k) * 0.16));
+        const depthAlpha = Math.max(0.18, Math.min(0.62, (va.k + vb.k) * 0.38));
         ctx.beginPath();
         ctx.moveTo(va.x, va.y);
         ctx.lineTo(vb.x, vb.y);
-        ctx.strokeStyle = `rgba(255, 255, 255, ${depthAlpha})`;
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = `rgba(245, 247, 250, ${depthAlpha})`;
+        ctx.lineWidth = 1.35;
         ctx.stroke();
       });
 
-      // Inner counter-rotating smaller octahedron accent core
-      const innerVerts = rawVerts.map(v => project(rotate3D(v, -rotX * 1.4, -rotY * 1.25), baseScale * 0.52, 2.8, centerX, centerY));
+      // Inner counter-rotating accent wireframe core
+      const innerVerts = rawVerts.map(v => project(rotate3D(v, -rotX * 1.35, -rotY * 1.2), baseScale * 0.54, 2.8, centerX, centerY));
       edges.forEach(([a, b]) => {
         const va = innerVerts[a], vb = innerVerts[b];
+        const depthAlpha = Math.max(0.28, Math.min(0.68, (va.k + vb.k) * 0.42));
         ctx.beginPath();
         ctx.moveTo(va.x, va.y);
         ctx.lineTo(vb.x, vb.y);
-        ctx.strokeStyle = `rgba(${accentRGB}, 0.13)`;
-        ctx.lineWidth = 0.85;
+        ctx.strokeStyle = `rgba(${accentRGB}, ${depthAlpha})`;
+        ctx.lineWidth = 1.15;
         ctx.stroke();
       });
 
-      // Vertices highlights
+      // Glowing vertex highlights on primary icosahedron
       pVerts.forEach(v => {
         ctx.beginPath();
-        ctx.arc(v.x, v.y, 2.2 * v.k, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${accentRGB}, ${Math.min(0.65, v.k * 0.65)})`;
+        ctx.arc(v.x, v.y, 7.5 * v.k, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${accentRGB}, ${Math.min(0.22, v.k * 0.2)})`;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(v.x, v.y, 3.2 * v.k, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${accentRGB}, ${Math.min(0.95, v.k * 0.95)})`;
         ctx.fill();
       });
 
-      // Ambient 3D particle dust across full viewport
-      nodes.forEach(n => {
-        const rp = rotate3D(n, rotX * 0.25, rotY * 0.28);
-        const p = project(rp, Math.min(W, H) * 0.72, 3.2, W * 0.5, H * 0.5);
-        const alpha = Math.max(0.08, Math.min(0.55, p.k * 0.5));
+      // Secondary rotating 3D octahedron on the left side for balanced full-screen depth
+      const secScale = Math.min(W, H) * 0.36;
+      const secX = W * 0.14;
+      const secY = H * 0.68;
+      const sVerts = octVerts.map(v => project(rotate3D(v, -rotX * 0.9 + 0.4, rotY * 1.15), secScale, 2.8, secX, secY));
+      octEdges.forEach(([a, b]) => {
+        const va = sVerts[a], vb = sVerts[b];
+        const alpha = Math.max(0.22, Math.min(0.55, (va.k + vb.k) * 0.34));
         ctx.beginPath();
-        ctx.arc(p.x, p.y, n.s * p.k, 0, Math.PI * 2);
-        ctx.fillStyle = n.accent ? `rgba(${accentRGB}, ${alpha})` : `rgba(255, 255, 255, ${alpha * 0.55})`;
+        ctx.moveTo(va.x, va.y);
+        ctx.lineTo(vb.x, vb.y);
+        ctx.strokeStyle = `rgba(${accentRGB}, ${alpha})`;
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+      });
+      sVerts.forEach(v => {
+        ctx.beginPath();
+        ctx.arc(v.x, v.y, 2.8 * v.k, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(245, 247, 250, ${Math.min(0.85, v.k * 0.85)})`;
+        ctx.fill();
+      });
+
+      // Ambient 3D particle constellation across full viewport
+      const projectedNodes = nodes.map(n => {
+        const rp = rotate3D(n, rotX * 0.25, rotY * 0.28);
+        const p = project(rp, Math.min(W, H) * 0.78, 3.2, W * 0.5, H * 0.5);
+        return { ...p, s: n.s, accent: n.accent };
+      });
+
+      // Subtle connecting lines between nearby foreground nodes
+      for (let i = 0; i < projectedNodes.length; i++) {
+        const a = projectedNodes[i];
+        if (a.k < 0.55) continue;
+        for (let j = i + 1; j < projectedNodes.length; j++) {
+          const b = projectedNodes[j];
+          if (b.k < 0.55) continue;
+          const dist = Math.hypot(a.x - b.x, a.y - b.y);
+          if (dist < 115) {
+            const lineAlpha = (1 - dist / 115) * 0.16;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = (a.accent || b.accent)
+              ? `rgba(${accentRGB}, ${lineAlpha * 1.4})`
+              : `rgba(255, 255, 255, ${lineAlpha})`;
+            ctx.lineWidth = 0.85;
+            ctx.stroke();
+          }
+        }
+      }
+
+      projectedNodes.forEach(p => {
+        const alpha = Math.max(0.22, Math.min(0.85, p.k * 0.72));
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.s * p.k, 0, Math.PI * 2);
+        ctx.fillStyle = p.accent
+          ? `rgba(${accentRGB}, ${alpha})`
+          : `rgba(245, 247, 250, ${alpha * 0.75})`;
         ctx.fill();
       });
 
