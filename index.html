@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banking Operations Specialist — 3D Minimal Portfolio & Resume</title>
+  <meta name="description" content="Interactive 3D modern minimal dark grey and white portfolio and resume for a Banking Operations Specialist specializing in KYC/AML, CDD/EDD, SQL, Excel, and Power BI." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-page: #0f1115;
+      --bg-surface: rgba(24, 27, 33, 0.84);
+      --bg-elevated: rgba(34, 38, 46, 0.92);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.2);
+      --text-primary: #f5f7fa;
+      --text-secondary: #b6becb;
+      --text-muted: #808998;
+      --accent: #34d399;
+      --accent-rgb: 52, 211, 153;
+      --accent-soft: rgba(52, 211, 153, 0.13);
+      --accent-secondary: #f59e0b;
+      --accent-secondary-soft: rgba(245, 158, 11, 0.13);
+      --perspective: 1200px;
+    }
+
+    [data-accent="cyan"] {
+      --accent: #38bdf8;
+      --accent-rgb: 56, 189, 248;
+      --accent-soft: rgba(56, 189, 248, 0.13);
+      --accent-secondary: #e2e8f0;
+      --accent-secondary-soft: rgba(226, 232, 240, 0.10);
+    }
+
+    [data-accent="amber"] {
+      --accent: #fbbf24;
+      --accent-rgb: 251, 191, 36;
+      --accent-soft: rgba(251, 191, 36, 0.13);
+      --accent-secondary: #2dd4bf;
+      --accent-secondary-soft: rgba(45, 212, 191, 0.13);
+    }
+
+    [data-accent="coral"] {
+      --accent: #fb7185;
+      --accent-rgb: 251, 113, 133;
+      --accent-soft: rgba(251, 113, 133, 0.13);
+      --accent-secondary: #38bdf8;
+      --accent-secondary-soft: rgba(56, 189, 248, 0.13);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(ellipse 80% 55% at 50% -10%, rgba(var(--accent-rgb), 0.10), transparent 65%),
+        radial-gradient(ellipse 60% 45% at 85% 90%, rgba(255, 255, 255, 0.03), transparent 60%);
+      color: var(--text-primary);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Full-bleed 3D projected wireframe canvas */
+    #scene3d {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.9;
+    }
+
+    .app-layer {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* True 3D perspective stage */
+    .stage-3d {
+      perspective: var(--perspective);
+      transform-style: preserve-3d;
+    }
+
+    .card-3d {
+      position: relative;
+      background: linear-gradient(155deg, rgba(30, 34, 42, 0.90) 0%, rgba(19, 22, 27, 0.92) 100%);
+      border: 1px solid var(--border-subtle);
+      box-shadow:
+        0 20px 45px -18px rgba(0, 0, 0, 0.72),
+        0 1px 0 rgba(255, 255, 255, 0.07) inset;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transform-style: preserve-3d;
+      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 260ms ease;
+      will-change: transform;
+    }
+
+    .card-3d::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(
+        420px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.09),
+        rgba(var(--accent-rgb), 0.04) 28%,
+        transparent 62%
+      );
+      opacity: var(--glare, 0);
+      transition: opacity 220ms ease;
+    }
+
+    /* Physical subtle side-thickness rim */
+    .card-3d::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow:
+        0 4px 0 rgba(0, 0, 0, 0.38),
+        0 1px 0 rgba(var(--accent-rgb), 0.0) inset;
+      transform: translateZ(-1px);
+    }
+
+    .card-3d:hover {
+      border-color: var(--border-strong);
+      box-shadow:
+        0 28px 60px -20px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(var(--accent-rgb), 0.14),
+        0 1px 0 rgba(255, 255, 255, 0.11) inset;
+    }
+
+    /* Floating Z-depth child layers */
+    .depth-1 { transform: translateZ(16px); }
+    .depth-2 { transform: translateZ(28px); }
+    .depth-3 { transform: translateZ(42px); }
+
+    .accent-text { color: var(--accent); }
+    .accent-bg { background-color: var(--accent); }
+    .accent-soft-bg {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+    .accent-secondary-text { color: var(--accent-secondary); }
+    .accent-secondary-soft-bg {
+      background-color: var(--accent-secondary-soft);
+      color: var(--accent-secondary);
+    }
+
+    .accent-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background-color: var(--accent);
+      box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.7);
+      flex-shrink: 0;
+    }
+
+    .swatch {
+      width: 17px;
+      height: 17px;
+      border-radius: 9999px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 150ms ease, border-color 150ms ease;
+    }
+    .swatch:hover { transform: scale(1.12); }
+    .swatch.active {
+      border-color: #ffffff;
+      transform: scale(1.14);
+    }
+
+    .mode-btn {
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      transition: all 160ms ease;
+    }
+    .mode-btn:hover {
+      color: var(--text-primary);
+      background-color: rgba(255, 255, 255, 0.06);
+    }
+    .mode-btn.active {
+      color: #0b0d10;
+      background-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .filter-btn {
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      transition: all 150ms ease;
+    }
+    .filter-btn:hover {
+      color: var(--text-primary);
+      background-color: rgba(255, 255, 255, 0.06);
+    }
+    .filter-btn.active {
+      color: var(--accent);
+      background-color: var(--accent-soft);
+      border-color: rgba(var(--accent-rgb), 0.35);
+    }
+
+    .skill-chip {
+      background-color: rgba(255, 255, 255, 0.045);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: color 150ms ease, border-color 150ms ease, transform 150ms ease;
+    }
+    .skill-chip:hover {
+      color: var(--text-primary);
+      border-color: rgba(var(--accent-rgb), 0.45);
+      transform: translateY(-1px) translateZ(10px);
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .editable-active {
+      outline: 1px dashed var(--accent);
+      outline-offset: 4px;
+      border-radius: 4px;
+      cursor: text;
+    }
+
+    /* 3D Spatial Deck View */
+    .deck-viewport {
+      perspective: 1400px;
+      height: 540px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      touch-action: pan-y;
+    }
+    .deck-viewport:active { cursor: grabbing; }
+
+    .deck-ring {
+      position: relative;
+      width: 100%;
+      max-width: 680px;
+      height: 440px;
+      transform-style: preserve-3d;
+      transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .deck-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      padding: 28px;
+      overflow-y: auto;
+      backface-visibility: hidden;
+      transition: opacity 420ms ease, border-color 300ms ease, box-shadow 420ms ease, transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+      background: linear-gradient(155deg, rgba(29, 33, 41, 0.96) 0%, rgba(16, 18, 23, 0.97) 100%);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.85);
+    }
+
+    .deck-card.is-front {
+      border-color: rgba(var(--accent-rgb), 0.35);
+      box-shadow:
+        0 35px 80px -20px rgba(0, 0, 0, 0.92),
+        0 0 0 1px rgba(var(--accent-rgb), 0.18),
+        0 1px 0 rgba(255, 255, 255, 0.12) inset;
+    }
+
+    @media (max-width: 640px) {
+      .deck-viewport { height: 520px; }
+      .deck-ring { height: 470px; max-width: 92vw; }
+      .deck-card { padding: 20px; }
+    }
+
+    /* Subtle floating motion on hero plaque */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) translateZ(18px); }
+      50% { transform: translateY(-5px) translateZ(26px); }
+    }
+    .float-slow {
+      animation: floatSlow 6s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .float-slow { animation: none; }
+      .card-3d { transform: none !important; }
+    }
+
+    @media print {
+      #scene3d, .no-print { display: none !important; }
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      #scrollView { display: block !important; }
+      #deckView { display: none !important; }
+      .card-3d {
+        background: #ffffff !important;
+        border: 1px solid #e5e7eb !important;
+        box-shadow: none !important;
+        transform: none !important;
+        backdrop-filter: none !important;
+      }
+      .card-3d::before, .card-3d::after { display: none !important; }
+      .depth-1, .depth-2, .depth-3, .float-slow {
+        transform: none !important;
+        animation: none !important;
+      }
+      .accent-text, .accent-secondary-text { color: #0f766e !important; }
+      .accent-soft-bg, .accent-secondary-soft-bg, .skill-chip {
+        background: #f3f4f6 !important;
+        color: #1f2937 !important;
+        border-color: #d1d5db !important;
+      }
+      * { color: inherit !important; }
+      .print-muted { color: #4b5563 !important; }
+      section { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Real-time 3D Projected Wireframe & Node Backdrop -->
+  <canvas id="scene3d" aria-hidden="true"></canvas>
+
+  <div class="app-layer">
+    <!-- Top Floating 3D Control Bar -->
+    <header class="no-print sticky top-0 z-30 border-b backdrop-blur-xl" style="background-color: rgba(15, 17, 21, 0.78); border-color: var(--border-subtle);">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+        <a href="#top" class="flex items-center gap-2.5 text-sm font-semibold tracking-tight whitespace-nowrap" style="color: var(--text-primary);">
+          <span class="accent-dot"></span>
+          <span id="navBrand">Your Name</span>
+        </a>
+
+        <!-- View Mode Toggle: Scroll 3D vs 3D Spatial Deck -->
+        <div class="flex items-center p-0.5 rounded-lg border" style="background-color: rgba(255,255,255,0.04); border-color: var(--border-subtle);">
+          <button id="btnScrollMode" type="button" class="mode-btn active px-2.5 sm:px-3 py-1 rounded-md text-xs whitespace-nowrap">
+            3D Scroll
+          </button>
+          <button id="btnDeckMode" type="button" class="mode-btn px-2.5 sm:px-3 py-1 rounded-md text-xs whitespace-nowrap">
+            3D Deck
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Accent Switcher -->
+          <div class="hidden sm:flex items-center gap-1.5 pr-2 border-r" style="border-color: var(--border-subtle);" title="Accent color">
+            <button type="button" class="swatch active" data-set-accent="emerald" style="background:#34d399;" aria-label="Emerald accent"></button>
+            <button type="button" class="swatch" data-set-accent="cyan" style="background:#38bdf8;" aria-label="Cyan accent"></button>
+            <button type="button" class="swatch" data-set-accent="amber" style="background:#fbbf24;" aria-label="Amber accent"></button>
+            <button type="button" class="swatch" data-set-accent="coral" style="background:#fb7185;" aria-label="Coral accent"></button>
+          </div>
+
+          <button id="editToggleBtn" type="button" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors" style="background-color: rgba(255,255,255,0.05); color: var(--text-secondary); border: 1px solid var(--border-subtle);">
+            Edit
+          </button>
+          <button id="printBtn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-semibold text-neutral-950 transition-opacity hover:opacity-90 whitespace-nowrap" style="background-color: var(--accent);">
+            PDF
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 3D Scroll Resume View -->
+    <main id="scrollView" class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-12 sm:space-y-16">
+
+      <!-- 3D Hero Plaque -->
+      <section id="top" class="stage-3d space-y-7">
+        <div class="card-3d rounded-2xl p-6 sm:p-9 space-y-7" data-tilt="7">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b depth-2" style="border-color: var(--border-subtle);">
+            <div class="space-y-3 max-w-2xl">
+              <div class="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] accent-text">
+                <span>Banking Operations</span>
+                <span style="color: var(--text-muted);">/</span>
+                <span>Data Analytics</span>
+              </div>
+              <h1 id="profileName" class="text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.06] float-slow" style="color: var(--text-primary);">
+                Your Full Name
+              </h1>
+              <p id="profileRole" class="text-sm sm:text-base font-normal" style="color: var(--text-secondary);">
+                Associate — Data &amp; Workflow Specialist · Tata Consultancy Services (TCS)
+              </p>
+            </div>
+
+            <div class="flex flex-col items-start md:items-end gap-1.5 text-xs print-muted" style="color: var(--text-secondary);">
+              <span id="profileLocation" class="inline-flex items-center gap-2 font-medium">
+                <span class="accent-dot"></span>
+                India · 24×7 &amp; Night Shifts
+              </span>
+              <span id="profileEmail" class="font-mono" style="color: var(--text-muted);">your.email@example.com</span>
+              <span id="profilePhone" class="font-mono" style="color: var(--text-muted);">+91 00000 00000 · linkedin.com/in/yourprofile</span>
+            </div>
+          </div>
+
+          <!-- Edit Hint Banner -->
+          <div id="editHint" class="no-print hidden rounded-lg px-4 py-2 text-xs flex items-center justify-between gap-4 depth-1" style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid rgba(var(--accent-rgb), 0.35);">
+            <span>Click your name, title, location, email, or phone to edit. Saved automatically in this browser.</span>
+            <button id="doneEditBtn" type="button" class="font-semibold underline underline-offset-2 whitespace-nowrap">Done</button>
+          </div>
+
+          <!-- Summary inside Hero Slab -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start depth-1">
+            <div class="lg:col-span-3">
+              <h2 class="text-[11px] font-semibold uppercase tracking-[0.18em]" style="color: var(--text-muted);">
+                Professional Summary
+              </h2>
+            </div>
+            <div class="lg:col-span-9 space-y-3 text-[14.5px] leading-[1.7] print-muted" style="color: var(--text-secondary);">
+              <p>
+                Results-driven <strong style="color: var(--text-primary);" class="font-medium">Banking Operations Specialist</strong> with comprehensive banking knowledge and a strong track record in operational data analytics, regulatory compliance, and managing high-volume, fast-paced workflows. At <strong style="color: var(--text-primary);" class="font-medium">Tata Consultancy Services (TCS)</strong>, specialize in monitoring and actioning assigned queues for end-to-end Customer Due Diligence (CDD), KYC/AML verifications, and mitigating operational risks tied to fraud, disputes, and payments processing.
+              </p>
+              <p>
+                Adept at leveraging <span class="accent-text font-medium">SQL</span>, <span class="accent-text font-medium">Excel</span>, and <span class="accent-text font-medium">Power BI</span> to eliminate processing bottlenecks and consistently meet or exceed team and personal targets. Proven ability to work under pressure and fully committed to performing in a 24×7 work environment, especially night shifts, to support global banking timelines.
+              </p>
+            </div>
+          </div>
+
+          <!-- Mobile Accent Picker -->
+          <div class="no-print flex sm:hidden items-center justify-between pt-3 border-t text-xs" style="border-color: var(--border-subtle); color: var(--text-muted);">
+            <span>Accent color</span>
+            <div class="flex items-center gap-2">
+              <button type="button" class="swatch active" data-set-accent="emerald" style="background:#34d399;" aria-label="Emerald accent"></button>
+              <button type="button" class="swatch" data-set-accent="cyan" style="background:#38bdf8;" aria-label="Cyan accent"></button>
+              <button type="button" class="swatch" data-set-accent="amber" style="background:#fbbf24;" aria-label="Amber accent"></button>
+              <button type="button" class="swatch" data-set-accent="coral" style="background:#fb7185;" aria-label="Coral accent"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D Floating Metric Tiles -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 stage-3d">
+          <div class="card-3d rounded-xl p-4 space-y-1.5" data-tilt="12">
+            <div class="text-2xl sm:text-3xl font-semibold tracking-tight tabular accent-text depth-2">65+</div>
+            <div class="text-[11.5px] leading-snug depth-1" style="color: var(--text-muted);">Daily customer mandates</div>
+          </div>
+          <div class="card-3d rounded-xl p-4 space-y-1.5" data-tilt="12">
+            <div class="text-2xl sm:text-3xl font-semibold tracking-tight tabular depth-2" style="color: var(--text-primary);">100%</div>
+            <div class="text-[11.5px] leading-snug depth-1" style="color: var(--text-muted);">SLA compliance (24-hr TAT)</div>
+          </div>
+          <div class="card-3d rounded-xl p-4 space-y-1.5" data-tilt="12">
+            <div class="text-2xl sm:text-3xl font-semibold tracking-tight tabular accent-secondary-text depth-2">99.8%</div>
+            <div class="text-[11.5px] leading-snug depth-1" style="color: var(--text-muted);">Quality assurance score</div>
+          </div>
+          <div class="card-3d rounded-xl p-4 space-y-1.5" data-tilt="12">
+            <div class="text-2xl sm:text-3xl font-semibold tracking-tight tabular depth-2" style="color: var(--text-primary);">+18%</div>
+            <div class="text-[11.5px] leading-snug depth-1" style="color: var(--text-muted);">Team delivery efficiency</div>
+          </div>
+          <div class="card-3d rounded-xl p-4 space-y-1.5 col-span-2 sm:col-span-1" data-tilt="12">
+            <div class="text-2xl sm:text-3xl font-semibold tracking-tight tabular accent-text depth-2">98%</div>
+            <div class="text-[11.5px] leading-snug depth-1" style="color: var(--text-muted);">Customer satisfaction</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Professional Experience -->
+      <section id="experience" class="space-y-6 stage-3d">
+        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+          <h2 class="text-[11px] font-semibold uppercase tracking-[0.2em]" style="color: var(--text-muted);">
+            Professional Experience
+          </h2>
+          <span class="no-print text-[11px] font-mono" style="color: var(--text-muted);">Move pointer over cards to tilt in 3D</span>
+        </div>
+
+        <div class="space-y-5">
+          <!-- TCS -->
+          <article class="card-3d rounded-2xl p-6 sm:p-8 space-y-5" data-tilt="6">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b depth-2" style="border-color: var(--border-subtle);">
+              <div class="space-y-1">
+                <h3 class="text-lg sm:text-xl font-semibold tracking-tight" style="color: var(--text-primary);">
+                  Tata Consultancy Services (TCS)
+                </h3>
+                <p class="text-sm font-medium accent-text">Associate | Data &amp; Workflow Specialist</p>
+              </div>
+              <span class="text-xs font-mono px-2.5 py-1 rounded-md self-start whitespace-nowrap tabular" style="background-color: rgba(255,255,255,0.05); color: var(--text-secondary); border: 1px solid var(--border-subtle);">
+                Aug 2024 – Present
+              </span>
+            </div>
+
+            <ul class="space-y-3 text-sm leading-[1.65] print-muted depth-1" style="color: var(--text-secondary);">
+              <li class="flex gap-3"><span class="accent-text mt-1.5 text-[10px]">▸</span><span>Monitored and processed assigned queues of <strong style="color: var(--text-primary);" class="font-medium">65+ customer mandates daily</strong>, consistently achieving a <strong style="color: var(--text-primary);" class="font-medium">100% SLA compliance rate</strong> and optimizing response times within strict 24-hour turnaround windows.</span></li>
+              <li class="flex gap-3"><span class="accent-text mt-1.5 text-[10px]">▸</span><span>Managed end-to-end CDD, EDD, and transaction monitoring for <strong style="color: var(--text-primary);" class="font-medium">15–20 complex retail banking profiles per day</strong>, strictly adhering to KYC/AML guidelines to systematically minimize fraud, dispute, and payment risks.</span></li>
+              <li class="flex gap-3"><span class="accent-text mt-1.5 text-[10px]">▸</span><span>Maintained a <strong style="color: var(--text-primary);" class="font-medium">99.8% Quality Assurance score</strong> across all processed transactions, consistently exceeding personal and team performance targets while working under pressure during peak volume periods.</span></li>
+              <li class="flex gap-3"><span class="accent-text mt-1.5 text-[10px]">▸</span><span>Leveraged advanced Excel and SQL to analyze daily queue data, identifying critical processing bottlenecks and implementing workflow optimizations that boosted overall team delivery efficiency by <strong style="color: var(--text-primary);" class="font-medium">18%</strong>.</span></li>
+              <li class="flex gap-3"><span class="accent-text mt-1.5 text-[10px]">▸</span><span>Collaborated closely across a cross-functional, 24×7 work environment with Compliance and IT teams to resolve complex documentation issues across mortgage, loan processing, insurance underwriting, and trade finance profiles, maintaining customer satisfaction ratings at <strong style="color: var(--text-primary);" class="font-medium">98%</strong>.</span></li>
+            </ul>
+          </article>
+
+          <!-- Training And Learning India -->
+          <article class="card-3d rounded-2xl p-6 sm:p-8 space-y-5" data-tilt="6">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b depth-2" style="border-color: var(--border-subtle);">
+              <div class="space-y-1">
+                <h3 class="text-lg sm:text-xl font-semibold tracking-tight" style="color: var(--text-primary);">
+                  Training And Learning India (Bhopal)
+                </h3>
+                <p class="text-sm font-medium accent-secondary-text">Analytics Intern</p>
+              </div>
+              <span class="text-xs font-mono px-2.5 py-1 rounded-md self-start whitespace-nowrap tabular" style="background-color: rgba(255,255,255,0.05); color: var(--text-secondary); border: 1px solid var(--border-subtle);">
+                April 2023 – June 2023
+              </span>
+            </div>
+
+            <ul class="space-y-3 text-sm leading-[1.65] print-muted depth-1" style="color: var(--text-secondary);">
+              <li class="flex gap-3"><span class="accent-secondary-text mt-1.5 text-[10px]">▸</span><span>Conducted extensive market research, financial research, and secondary research on historical datasets of <strong style="color: var(--text-primary);" class="font-medium">~10,000 records</strong> using SQL and Excel to uncover critical operational patterns.</span></li>
+              <li class="flex gap-3"><span class="accent-secondary-text mt-1.5 text-[10px]">▸</span><span>Translated intricate research data into interactive <strong style="color: var(--text-primary);" class="font-medium">Power BI dashboards</strong> and executive-ready PowerPoint presentations (PPT), managing all editorial services and report proofing before leadership reviews.</span></li>
+              <li class="flex gap-3"><span class="accent-secondary-text mt-1.5 text-[10px]">▸</span><span>Provided data-backed strategic recommendations to streamline project workflows, successfully optimizing delivery timelines by <strong style="color: var(--text-primary);" class="font-medium">15%</strong>.</span></li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- Core Competencies -->
+      <section id="skills" class="space-y-6 stage-3d">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h2 class="text-[11px] font-semibold uppercase tracking-[0.2em]" style="color: var(--text-muted);">
+            Core Competencies &amp; Operational Skills
+          </h2>
+          <div class="no-print flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+            <button type="button" class="filter-btn active px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap" data-filter="all">All</button>
+            <button type="button" class="filter-btn px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap" data-filter="compliance">Banking &amp; Compliance</button>
+            <button type="button" class="filter-btn px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap" data-filter="analytics">Analytics &amp; Tools</button>
+            <button type="button" class="filter-btn px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap" data-filter="strengths">Strengths</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="skillsGrid">
+          <div class="card-3d rounded-2xl p-5 space-y-4" data-category="compliance" data-tilt="9">
+            <div class="flex items-center justify-between depth-2">
+              <h3 class="text-sm font-semibold" style="color: var(--text-primary);">Banking &amp; Compliance</h3>
+              <span class="text-[11px] font-mono accent-soft-bg px-2 py-0.5 rounded">08</span>
+            </div>
+            <div class="flex flex-wrap gap-2 depth-1">
+              <span class="skill-chip text-xs px-2.5 py-1 rounded-md">KYC/AML Principles</span>
+              <span class="skill-chip text-xs px-2.5 py-1 rounded-md">Transaction Monitoring</span>
+              <span class="skill-chip text-xs px-2.5 py-1 rounded-md">Customer Due Diligence (CDD/EDD)</span>
+              <span class="skill-chip text-xs px-2.5 py-1 rounded-md">Fraud &amp; Dispute Mitigation</span>
+              <span class="skill-chip text-xs px-2.5 py-1 rounded-md">Payments Processing</span>
+              <span class="skill-chip text-xs px-2.5 py-1 rounded-md">Trade Finance</span>
+              <span class="skill-chip text-xs px-2.5 py-1 rounded-md">Mortgage &amp; Loan Processing</span>
+              <span class="skill-chip text-xs px-2.5 py-1 rounded-md">Insurance Underwriting Principles</span>
+            </div>
+          </div>
+
+          <div class="card-3d rounded-2xl p-5 space-y-4" data-category="analytics" data-tilt="9">
+            <div class="flex items-center justify-between depth-2">
+              <h3 class="text-sm font-semibold" style="color: var(--text-primary);">Operational Analytics &amp; Tools</h3>
+              <span class="text-[11px] font-mono accent-secondary-soft-bg px-2 py-0.5 rounded">07</span>
+            </div>
+            <div class="flex flex-wrap gap-2 depth-1">
+              <span class="skill-chip text-xs px-2.5 py-1 rounded-md">Queue Management</span>
+              <span class="skill-chip text-xs px-2.5 py-1 rounded-md">Response Times Optimization</span>
+              <span class="skill-chip text-xs px-2.5 py-1 rounded-md">Advanced Excel (VLOOKUP, Pivot Tables)</span>
+              <span class="skill-chip text-xs px-2.5 py-1 rounded-md">SQL (Data Querying)</span>
+              <span class="skill-chip text-xs px-2.5 py-1 rounded-md">Power BI</span>
+              <span class="skill-chip text-xs px-2.5 py-1 rounded-md">Tableau</span>
+              <span class="skill-chip text-xs px-2.5 py-1 rounded-md">Presentation Development (PPT)</span>
+            </div>
+          </div>
+
+          <div class="card-3d rounded-2xl p-5 space-y-4" data-category="strengths" data-tilt="9">
+            <div class="flex items-center justify-between depth-2">
+              <h3 class="text-sm font-semibold" style="color: var(--text-primary);">Professional Strengths</h3>
+              <span class="text-[11px] font-mono accent-soft-bg px-2 py-0.5 rounded">04</span>
+            </div>
+            <div class="flex flex-wrap gap-2 depth-1">
+              <span class="skill-chip text-xs px-2.5 py-1 rounded-md">Process Optimization</span>
+              <span class="skill-chip text-xs px-2.5 py-1 rounded-md">Editorial Services &amp; Report Proofing</span>
+              <span class="skill-chip text-xs px-2.5 py-1 rounded-md">SLA Management</span>
+              <span class="skill-chip text-xs px-2.5 py-1 rounded-md">QA &amp; Customer Satisfaction Ratings</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Education & Certifications -->
+      <section id="education" class="grid grid-cols-1 md:grid-cols-2 gap-6 stage-3d">
+        <div class="space-y-4">
+          <h2 class="text-[11px] font-semibold uppercase tracking-[0.2em]" style="color: var(--text-muted);">
+            Education
+          </h2>
+          <div class="card-3d rounded-2xl p-6 space-y-4" data-tilt="8">
+            <div class="flex items-start justify-between gap-3 depth-2">
+              <div class="space-y-1">
+                <h3 class="text-base font-semibold" style="color: var(--text-primary);">LNCT University (Bhopal)</h3>
+                <p class="text-sm font-medium accent-text">Bachelor of Business Administration (BBA)</p>
+              </div>
+              <span class="text-xs font-mono px-2.5 py-1 rounded-md whitespace-nowrap tabular" style="background-color: rgba(255,255,255,0.05); color: var(--text-secondary); border: 1px solid var(--border-subtle);">
+                Nov 2021 – Oct 2024
+              </span>
+            </div>
+            <p class="text-sm print-muted depth-1" style="color: var(--text-secondary);">
+              Specialization: <strong style="color: var(--text-primary);" class="font-medium">Finance &amp; Business Intelligence and Data Analytics</strong>
+            </p>
+            <div class="space-y-2 pt-3 border-t depth-1" style="border-color: var(--border-subtle);">
+              <span class="text-[11px] uppercase tracking-[0.14em]" style="color: var(--text-muted);">Key Coursework</span>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="skill-chip text-xs px-2 py-0.5 rounded">Financial Modeling</span>
+                <span class="skill-chip text-xs px-2 py-0.5 rounded">Risk Management</span>
+                <span class="skill-chip text-xs px-2 py-0.5 rounded">Quantitative Analysis</span>
+                <span class="skill-chip text-xs px-2 py-0.5 rounded">SQL</span>
+                <span class="skill-chip text-xs px-2 py-0.5 rounded">Power BI</span>
+                <span class="skill-chip text-xs px-2 py-0.5 rounded">Python</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <h2 class="text-[11px] font-semibold uppercase tracking-[0.2em]" style="color: var(--text-muted);">
+            Certifications
+          </h2>
+          <div class="space-y-3">
+            <div class="card-3d rounded-2xl p-5 flex items-start justify-between gap-4" data-tilt="9">
+              <div class="space-y-1 depth-2">
+                <h3 class="text-sm font-semibold leading-snug" style="color: var(--text-primary);">
+                  Anti-Money Laundering Concepts: AML, KYC and Compliance
+                </h3>
+                <p class="text-xs" style="color: var(--text-muted);">Udemy</p>
+              </div>
+              <span class="text-xs font-mono accent-soft-bg px-2.5 py-1 rounded-md whitespace-nowrap tabular depth-1">
+                June 2026
+              </span>
+            </div>
+
+            <div class="card-3d rounded-2xl p-5 flex items-start justify-between gap-4" data-tilt="9">
+              <div class="space-y-1 depth-2">
+                <h3 class="text-sm font-semibold leading-snug" style="color: var(--text-primary);">
+                  The Project Management Course: Beginner to Project Manager
+                </h3>
+                <p class="text-xs" style="color: var(--text-muted);">Udemy</p>
+              </div>
+              <span class="text-xs font-mono accent-secondary-soft-bg px-2.5 py-1 rounded-md whitespace-nowrap tabular depth-1">
+                June 2026
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="pt-6 pb-2 border-t flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs" style="border-color: var(--border-subtle); color: var(--text-muted);">
+        <span>Banking Operations Specialist · 3D Minimal Dark Grey &amp; White Resume</span>
+        <span class="no-print">Switch to <strong style="color: var(--text-secondary);">3D Deck</strong> above to orbit your profile cards in 3D space.</span>
+      </footer>
+    </main>
+
+    <!-- Alternate 3D Spatial Deck View -->
+    <section id="deckView" class="hidden max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <h2 class="text-sm font-semibold tracking-tight" style="color: var(--text-primary);">3D Spatial Profile Deck</h2>
+          <p class="text-xs" style="color: var(--text-muted);">Drag left/right, use arrow keys, or click controls to rotate through cards in 3D space.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="deckPrev" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors hover:text-white" style="background: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-secondary);">
+            ← Prev
+          </button>
+          <span id="deckCounter" class="text-xs font-mono tabular px-2" style="color: var(--text-muted);">01 / 05</span>
+          <button id="deckNext" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors hover:text-white" style="background: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-secondary);">
+            Next →
+          </button>
+        </div>
+      </div>
+
+      <div id="deckViewport" class="deck-viewport">
+        <div id="deckRing" class="deck-ring">
+          <!-- Card 0: Overview -->
+          <div class="deck-card space-y-5" data-index="0">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono uppercase tracking-[0.2em] accent-text">01 · Overview</span>
+              <span class="accent-dot"></span>
+            </div>
+            <div class="space-y-2">
+              <h3 id="deckName" class="text-3xl font-semibold tracking-tight" style="color: var(--text-primary);">Your Full Name</h3>
+              <p class="text-sm accent-text font-medium">Banking Operations Specialist · TCS</p>
+            </div>
+            <p class="text-sm leading-[1.7]" style="color: var(--text-secondary);">
+              Results-driven Banking Operations Specialist specializing in end-to-end CDD, KYC/AML verifications, fraud &amp; dispute mitigation, and operational analytics using SQL, Excel, and Power BI. Fully committed to 24×7 environments including night shifts.
+            </p>
+            <div class="grid grid-cols-3 gap-2.5 pt-2">
+              <div class="rounded-lg p-3" style="background: rgba(255,255,255,0.04); border: 1px solid var(--border-subtle);">
+                <div class="text-xl font-semibold accent-text tabular">65+</div>
+                <div class="text-[11px]" style="color: var(--text-muted);">Mandates/day</div>
+              </div>
+              <div class="rounded-lg p-3" style="background: rgba(255,255,255,0.04); border: 1px solid var(--border-subtle);">
+                <div class="text-xl font-semibold tabular" style="color: var(--text-primary);">100%</div>
+                <div class="text-[11px]" style="color: var(--text-muted);">SLA rate</div>
+              </div>
+              <div class="rounded-lg p-3" style="background: rgba(255,255,255,0.04); border: 1px solid var(--border-subtle);">
+                <div class="text-xl font-semibold accent-secondary-text tabular">99.8%</div>
+                <div class="text-[11px]" style="color: var(--text-muted);">QA score</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 1: TCS -->
+          <div class="deck-card space-y-4" data-index="1">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono uppercase tracking-[0.2em] accent-text">02 · Experience</span>
+              <span class="text-xs font-mono" style="color: var(--text-muted);">Aug 2024 – Present</span>
+            </div>
+            <div>
+              <h3 class="text-xl font-semibold" style="color: var(--text-primary);">Tata Consultancy Services (TCS)</h3>
+              <p class="text-sm accent-text font-medium">Associate | Data &amp; Workflow Specialist</p>
+            </div>
+            <ul class="space-y-2.5 text-sm leading-[1.6]" style="color: var(--text-secondary);">
+              <li>▸ 65+ customer mandates daily with <strong style="color: var(--text-primary);">100% SLA compliance</strong> (24-hr TAT).</li>
+              <li>▸ End-to-end CDD, EDD &amp; transaction monitoring for <strong style="color: var(--text-primary);">15–20 complex profiles/day</strong> under KYC/AML rules.</li>
+              <li>▸ Maintained <strong style="color: var(--text-primary);">99.8% QA score</strong> across peak volume periods.</li>
+              <li>▸ SQL &amp; Excel queue analytics boosted team efficiency by <strong style="color: var(--text-primary);">18%</strong>.</li>
+              <li>▸ 24×7 cross-functional resolution across mortgage, loan, insurance &amp; trade finance with <strong style="color: var(--text-primary);">98% CSAT</strong>.</li>
+            </ul>
+          </div>
+
+          <!-- Card 2: Internship -->
+          <div class="deck-card space-y-4" data-index="2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono uppercase tracking-[0.2em] accent-secondary-text">03 · Internship</span>
+              <span class="text-xs font-mono" style="color: var(--text-muted);">Apr 2023 – Jun 2023</span>
+            </div>
+            <div>
+              <h3 class="text-xl font-semibold" style="color: var(--text-primary);">Training And Learning India (Bhopal)</h3>
+              <p class="text-sm accent-secondary-text font-medium">Analytics Intern</p>
+            </div>
+            <ul class="space-y-3 text-sm leading-[1.65]" style="color: var(--text-secondary);">
+              <li>▸ Market, financial &amp; secondary research on historical datasets of <strong style="color: var(--text-primary);">~10,000 records</strong> using SQL and Excel.</li>
+              <li>▸ Built interactive <strong style="color: var(--text-primary);">Power BI dashboards</strong> and executive-ready PPT presentations with editorial proofing.</li>
+              <li>▸ Data-backed strategic recommendations optimized delivery timelines by <strong style="color: var(--text-primary);">15%</strong>.</li>
+            </ul>
+          </div>
+
+          <!-- Card 3: Core Skills -->
+          <div class="deck-card space-y-4" data-index="3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono uppercase tracking-[0.2em] accent-text">04 · Competencies</span>
+              <span class="text-xs font-mono" style="color: var(--text-muted);">19 Skills</span>
+            </div>
+            <h3 class="text-xl font-semibold" style="color: var(--text-primary);">Operational &amp; Analytical Stack</h3>
+            <div class="space-y-3 text-xs">
+              <div>
+                <div class="uppercase tracking-widest mb-1.5" style="color: var(--text-muted);">Banking &amp; Compliance</div>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="skill-chip px-2 py-1 rounded">KYC/AML</span>
+                  <span class="skill-chip px-2 py-1 rounded">Transaction Monitoring</span>
+                  <span class="skill-chip px-2 py-1 rounded">CDD / EDD</span>
+                  <span class="skill-chip px-2 py-1 rounded">Fraud &amp; Dispute</span>
+                  <span class="skill-chip px-2 py-1 rounded">Payments</span>
+                  <span class="skill-chip px-2 py-1 rounded">Trade Finance</span>
+                  <span class="skill-chip px-2 py-1 rounded">Mortgage &amp; Loan</span>
+                  <span class="skill-chip px-2 py-1 rounded">Insurance Underwriting</span>
+                </div>
+              </div>
+              <div>
+                <div class="uppercase tracking-widest mb-1.5" style="color: var(--text-muted);">Analytics &amp; Tools</div>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="skill-chip px-2 py-1 rounded">SQL</span>
+                  <span class="skill-chip px-2 py-1 rounded">Advanced Excel</span>
+                  <span class="skill-chip px-2 py-1 rounded">Power BI</span>
+                  <span class="skill-chip px-2 py-1 rounded">Tableau</span>
+                  <span class="skill-chip px-2 py-1 rounded">Queue Management</span>
+                  <span class="skill-chip px-2 py-1 rounded">SLA &amp; QA</span>
+                  <span class="skill-chip px-2 py-1 rounded">PPT Reporting</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 4: Education & Certs -->
+          <div class="deck-card space-y-5" data-index="4">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono uppercase tracking-[0.2em] accent-text">05 · Credentials</span>
+              <span class="text-xs font-mono" style="color: var(--text-muted);">Education &amp; Certs</span>
+            </div>
+            <div class="space-y-1.5 pb-4 border-b" style="border-color: var(--border-subtle);">
+              <h3 class="text-lg font-semibold" style="color: var(--text-primary);">LNCT University (Bhopal)</h3>
+              <p class="text-sm accent-text font-medium">BBA — Finance &amp; BI / Data Analytics (2021 – 2024)</p>
+              <p class="text-xs" style="color: var(--text-muted);">Coursework: Financial Modeling · Risk Management · Quantitative Analysis · SQL · Power BI · Python</p>
+            </div>
+            <div class="space-y-2.5 text-sm">
+              <div class="rounded-lg p-3 flex items-center justify-between gap-2" style="background: rgba(255,255,255,0.04); border: 1px solid var(--border-subtle);">
+                <span style="color: var(--text-primary);">AML, KYC and Compliance (Udemy)</span>
+                <span class="text-xs font-mono accent-text whitespace-nowrap">Jun 2026</span>
+              </div>
+              <div class="rounded-lg p-3 flex items-center justify-between gap-2" style="background: rgba(255,255,255,0.04); border: 1px solid var(--border-subtle);">
+                <span style="color: var(--text-primary);">Beginner to Project Manager (Udemy)</span>
+                <span class="text-xs font-mono accent-secondary-text whitespace-nowrap">Jun 2026</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Deck Dots -->
+      <div class="flex items-center justify-center gap-2" id="deckDots"></div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. REAL-TIME 3D WIREFRAME POLYHEDRON + DEPTH NODE FIELD (PURE CANVAS 3D)
+    // =========================================================================
+    const canvas = document.getElementById('scene3d');
+    const ctx = canvas.getContext('2d');
+    let W = 0, H = 0;
+    let pointerX = 0, pointerY = 0;
+    let targetRotX = 0.25, targetRotY = 0;
+    let rotX = 0.25, rotY = 0;
+    let scrollFactor = 0;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Generate Icosahedron vertices & edges mathematically
+    const phi = (1 + Math.sqrt(5)) / 2;
+    const rawVerts = [
+      [-1,  phi, 0], [ 1,  phi, 0], [-1, -phi, 0], [ 1, -phi, 0],
+      [ 0, -1,  phi], [ 0,  1,  phi], [ 0, -1, -phi], [ 0,  1, -phi],
+      [ phi, 0, -1], [ phi, 0,  1], [-phi, 0, -1], [-phi, 0,  1]
+    ].map(v => {
+      const len = Math.hypot(v[0], v[1], v[2]);
+      return { x: v[0] / len, y: v[1] / len, z: v[2] / len };
+    });
+
+    const edges = [];
+    for (let i = 0; i < rawVerts.length; i++) {
+      for (let j = i + 1; j < rawVerts.length; j++) {
+        const d = Math.hypot(
+          rawVerts[i].x - rawVerts[j].x,
+          rawVerts[i].y - rawVerts[j].y,
+          rawVerts[i].z - rawVerts[j].z
+        );
+        if (d < 1.15) edges.push([i, j]);
+      }
+    }
+
+    // Floating 3D depth particles
+    const nodes = Array.from({ length: 48 }, () => ({
+      x: (Math.random() - 0.5) * 4.2,
+      y: (Math.random() - 0.5) * 3.0,
+      z: (Math.random() - 0.5) * 3.2,
+      s: Math.random() * 1.6 + 0.7,
+      accent: Math.random() > 0.72
+    }));
+
+    function getAccentRGB() {
+      return getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim() || '52, 211, 153';
+    }
+
+    function rotate3D(p, ax, ay) {
+      const cy = Math.cos(ay), sy = Math.sin(ay);
+      const x1 = p.x * cy - p.z * sy;
+      const z1 = p.x * sy + p.z * cy;
+      const cx = Math.cos(ax), sx = Math.sin(ax);
+      const y2 = p.y * cx - z1 * sx;
+      const z2 = p.y * sx + z1 * cx;
+      return { x: x1, y: y2, z: z2 };
+    }
+
+    function project(p, scale, fov, ox, oy) {
+      const k = fov / (fov + p.z + 3.4);
+      return { x: ox + p.x * scale * k, y: oy + p.y * scale * k, k, z: p.z };
+    }
+
+    window.addEventListener('pointermove', e => {
+      pointerX = (e.clientX / Math.max(W, 1) - 0.5) * 2;
+      pointerY = (e.clientY / Math.max(H, 1) - 0.5) * 2;
+    });
+
+    window.addEventListener('scroll', () => {
+      const maxS = Math.max(document.documentElement.scrollHeight - H, 1);
+      scrollFactor = window.scrollY / maxS;
+    }, { passive: true });
+
+    let t = 0;
+    function render3D() {
+      t += 0.0028;
+      targetRotY = t + pointerX * 0.45 + scrollFactor * 1.4;
+      targetRotX = 0.22 + Math.sin(t * 0.7) * 0.12 + pointerY * 0.28 + scrollFactor * 0.5;
+      rotX += (targetRotX - rotX) * 0.045;
+      rotY += (targetRotY - rotY) * 0.045;
+
+      ctx.clearRect(0, 0, W, H);
+      const accentRGB = getAccentRGB();
+      const baseScale = Math.min(W, H) * 0.62;
+      const centerX = W * 0.74;
+      const centerY = H * 0.42;
+
+      // Ambient rotating icosahedron wireframe
+      const pVerts = rawVerts.map(v => project(rotate3D(v, rotX, rotY), baseScale, 2.8, centerX, centerY));
+
+      edges.forEach(([a, b]) => {
+        const va = pVerts[a], vb = pVerts[b];
+        const depthAlpha = Math.max(0.03, Math.min(0.24, (va.k + vb.k) * 0.16));
+        ctx.beginPath();
+        ctx.moveTo(va.x, va.y);
+        ctx.lineTo(vb.x, vb.y);
+        ctx.strokeStyle = `rgba(255, 255, 255, ${depthAlpha})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+
+      // Inner counter-rotating smaller octahedron accent core
+      const innerVerts = rawVerts.map(v => project(rotate3D(v, -rotX * 1.4, -rotY * 1.25), baseScale * 0.52, 2.8, centerX, centerY));
+      edges.forEach(([a, b]) => {
+        const va = innerVerts[a], vb = innerVerts[b];
+        ctx.beginPath();
+        ctx.moveTo(va.x, va.y);
+        ctx.lineTo(vb.x, vb.y);
+        ctx.strokeStyle = `rgba(${accentRGB}, 0.13)`;
+        ctx.lineWidth = 0.85;
+        ctx.stroke();
+      });
+
+      // Vertices highlights
+      pVerts.forEach(v => {
+        ctx.beginPath();
+        ctx.arc(v.x, v.y, 2.2 * v.k, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${accentRGB}, ${Math.min(0.65, v.k * 0.65)})`;
+        ctx.fill();
+      });
+
+      // Ambient 3D particle dust across full viewport
+      nodes.forEach(n => {
+        const rp = rotate3D(n, rotX * 0.25, rotY * 0.28);
+        const p = project(rp, Math.min(W, H) * 0.72, 3.2, W * 0.5, H * 0.5);
+        const alpha = Math.max(0.08, Math.min(0.55, p.k * 0.5));
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, n.s * p.k, 0, Math.PI * 2);
+        ctx.fillStyle = n.accent ? `rgba(${accentRGB}, ${alpha})` : `rgba(255, 255, 255, ${alpha * 0.55})`;
+        ctx.fill();
+      });
+
+      requestAnimationFrame(render3D);
+    }
+    requestAnimationFrame(render3D);
+
+    // =========================================================================
+    // 2. INTERACTIVE 3D TILT CARDS WITH SPECULAR GLARE
+    // =========================================================================
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduceMotion) {
+      document.querySelectorAll('.card-3d').forEach(card => {
+        const maxTilt = parseFloat(card.dataset.tilt || '8');
+        card.addEventListener('pointermove', e => {
+          const rect = card.getBoundingClientRect();
+          const px = (e.clientX - rect.left) / rect.width;
+          const py = (e.clientY - rect.top) / rect.height;
+          const rx = (0.5 - py) * maxTilt;
+          const ry = (px - 0.5) * maxTilt;
+          card.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
+          card.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
+          card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+          card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+          card.style.setProperty('--glare', '1');
+        });
+        card.addEventListener('pointerleave', () => {
+          card.style.setProperty('--rx', '0deg');
+          card.style.setProperty('--ry', '0deg');
+          card.style.setProperty('--glare', '0');
+        });
+      });
+    }
+
+    // =========================================================================
+    // 3. VIEW MODE SWITCH: 3D SCROLL vs 3D SPATIAL DECK
+    // =========================================================================
+    const scrollView = document.getElementById('scrollView');
+    const deckView = document.getElementById('deckView');
+    const btnScrollMode = document.getElementById('btnScrollMode');
+    const btnDeckMode = document.getElementById('btnDeckMode');
+
+    function setMode(mode) {
+      const isDeck = mode === 'deck';
+      scrollView.classList.toggle('hidden', isDeck);
+      deckView.classList.toggle('hidden', !isDeck);
+      btnScrollMode.classList.toggle('active', !isDeck);
+      btnDeckMode.classList.toggle('active', isDeck);
+      if (isDeck) layoutDeck();
+    }
+    btnScrollMode.addEventListener('click', () => setMode('scroll'));
+    btnDeckMode.addEventListener('click', () => setMode('deck'));
+
+    // =========================================================================
+    // 4. 3D SPATIAL DECK CAROUSEL (DRAG / ARROWS / KEYBOARD / DOTS)
+    // =========================================================================
+    const deckCards = Array.from(document.querySelectorAll('.deck-card'));
+    const deckCounter = document.getElementById('deckCounter');
+    const deckDots = document.getElementById('deckDots');
+    const deckViewport = document.getElementById('deckViewport');
+    let currentCard = 0;
+
+    deckCards.forEach((_, idx) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'h-1.5 rounded-full transition-all';
+      dot.style.width = idx === 0 ? '24px' : '8px';
+      dot.style.backgroundColor = idx === 0 ? 'var(--accent)' : 'rgba(255,255,255,0.22)';
+      dot.setAttribute('aria-label', `Go to card ${idx + 1}`);
+      dot.addEventListener('click', () => {
+        currentCard = idx;
+        layoutDeck();
+      });
+      deckDots.appendChild(dot);
+    });
+
+    function layoutDeck() {
+      const total = deckCards.length;
+      const spreadX = window.innerWidth < 640 ? 220 : 330;
+      deckCards.forEach((card, i) => {
+        let offset = i - currentCard;
+        if (offset > total / 2) offset -= total;
+        if (offset < -total / 2) offset += total;
+        const abs = Math.abs(offset);
+        const tx = offset * spreadX;
+        const tz = -abs * 180;
+        const ry = offset * -34;
+        const op = abs === 0 ? 1 : abs === 1 ? 0.56 : 0.16;
+        card.style.transform = `translateX(${tx}px) translateZ(${tz}px) rotateY(${ry}deg) scale(${abs === 0 ? 1 : 0.9})`;
+        card.style.opacity = String(op);
+        card.style.zIndex = String(10 - abs);
+        card.classList.toggle('is-front', abs === 0);
+        card.onclick = () => {
+          if (i !== currentCard) {
+            currentCard = i;
+            layoutDeck();
+          }
+        };
+      });
+
+      deckCounter.textContent = `0${currentCard + 1} / 0${total}`;
+      Array.from(deckDots.children).forEach((dot, idx) => {
+        dot.style.width = idx === currentCard ? '24px' : '8px';
+        dot.style.backgroundColor = idx === currentCard ? 'var(--accent)' : 'rgba(255,255,255,0.22)';
+      });
+    }
+
+    function stepDeck(delta) {
+      const total = deckCards.length;
+      currentCard = (currentCard + delta + total) % total;
+      layoutDeck();
+    }
+
+    document.getElementById('deckPrev').addEventListener('click', () => stepDeck(-1));
+    document.getElementById('deckNext').addEventListener('click', () => stepDeck(1));
+
+    window.addEventListener('keydown', e => {
+      if (deckView.classList.contains('hidden')) return;
+      if (e.key === 'ArrowRight') stepDeck(1);
+      if (e.key === 'ArrowLeft') stepDeck(-1);
+    });
+
+    // Touch / pointer swipe
+    let dragStartX = null;
+    deckViewport.addEventListener('pointerdown', e => { dragStartX = e.clientX; });
+    deckViewport.addEventListener('pointerup', e => {
+      if (dragStartX === null) return;
+      const dx = e.clientX - dragStartX;
+      if (dx > 50) stepDeck(-1);
+      else if (dx < -50) stepDeck(1);
+      dragStartX = null;
+    });
+    window.addEventListener('resize', () => {
+      if (!deckView.classList.contains('hidden')) layoutDeck();
+    });
+
+    // =========================================================================
+    // 5. ACCENT SWITCHER + EDITABLE PROFILE + SKILL FILTERS + PDF
+    // =========================================================================
+    const editableIds = ['profileName', 'profileRole', 'profileLocation', 'profileEmail', 'profilePhone'];
+    const STORAGE_KEY_PROFILE = 'minimal_resume_profile_v1';
+    const STORAGE_KEY_ACCENT = 'minimal_resume_accent_v1';
+
+    function syncNameMirrors(name) {
+      if (!name) return;
+      document.getElementById('navBrand').textContent = name;
+      document.getElementById('deckName').textContent = name;
+    }
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_PROFILE) || '{}');
+      editableIds.forEach(id => {
+        if (saved[id]) {
+          const el = document.getElementById(id);
+          if (el) el.textContent = saved[id];
+        }
+      });
+      if (saved.profileName) syncNameMirrors(saved.profileName);
+    } catch (_) {}
+
+    function saveProfile() {
+      const data = {};
+      editableIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) data[id] = el.textContent.trim();
+      });
+      if (data.profileName) syncNameMirrors(data.profileName);
+      try { localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(data)); } catch (_) {}
+    }
+
+    const editToggleBtn = document.getElementById('editToggleBtn');
+    const doneEditBtn = document.getElementById('doneEditBtn');
+    const editHint = document.getElementById('editHint');
+    let isEditing = false;
+
+    function setEditMode(active) {
+      isEditing = active;
+      editHint.classList.toggle('hidden', !active);
+      editToggleBtn.textContent = active ? 'Save' : 'Edit';
+      editableIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.contentEditable = active ? 'true' : 'false';
+        el.classList.toggle('editable-active', active);
+      });
+      if (!active) saveProfile();
+    }
+
+    editToggleBtn.addEventListener('click', () => {
+      if (!deckView.classList.contains('hidden')) setMode('scroll');
+      setEditMode(!isEditing);
+    });
+    doneEditBtn.addEventListener('click', () => setEditMode(false));
+    editableIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', saveProfile);
+    });
+
+    function applyAccent(name) {
+      if (name === 'emerald') document.documentElement.removeAttribute('data-accent');
+      else document.documentElement.setAttribute('data-accent', name);
+      document.querySelectorAll('.swatch').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.setAccent === name);
+      });
+      try { localStorage.setItem(STORAGE_KEY_ACCENT, name); } catch (_) {}
+    }
+    document.querySelectorAll('.swatch').forEach(btn => {
+      btn.addEventListener('click', () => applyAccent(btn.dataset.setAccent));
+    });
+    try {
+      const savedAccent = localStorage.getItem(STORAGE_KEY_ACCENT);
+      if (savedAccent) applyAccent(savedAccent);
+    } catch (_) {}
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('#skillsGrid > [data-category]').forEach(card => {
+          card.style.display = (filter === 'all' || card.dataset.category === filter) ? '' : 'none';
+        });
+      });
+    });
+
+    document.getElementById('printBtn').addEventListener('click', () => {
+      if (isEditing) setEditMode(false);
+      setMode('scroll');
+      window.print();
+    });
+  </script>
+</body>
+</html>
